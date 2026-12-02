@@ -1,6 +1,7 @@
 """Browser Page Object Model (POM) UIObject class."""
 
 import contextlib
+from datetime import timedelta
 import importlib
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -11,6 +12,7 @@ from robot.api import logger
 from robot.api.deco import keyword
 from robot.libraries.BuiltIn import BuiltIn, RobotNotRunningError
 
+from .internal.rf_variables import _resolve_rf_browser_args
 from .pageobject import PageObject
 from .uiobject import UIObject
 
@@ -121,11 +123,15 @@ class BrowserPOM(Browser):
         """Initialize the BrowserPOM library with playwright page functionality.
         Optional arguments are passed to the
         [https://robotframework-browser.org/|BrowserLibrary] constructor.
+
+        Arguments can also be configured via RF runtime variables,
+        [https://github.com/hasanalpzengin/robotframework-browserpom#robotframework-browserpom| read the docs] for more details.
         """
         addon_path = Path(__file__).parent / "addons" / "filter_locator.js"
         with contextlib.suppress(RobotNotRunningError):
             BuiltIn().set_library_search_order("BrowserPOM", "Browser")
 
+        args, kwargs = _resolve_rf_browser_args(*args, **kwargs)
         jsextensions = kwargs.pop("jsextension", [])
         if isinstance(jsextensions, str):
             jsextensions = [extension.strip() for extension in jsextensions.split(",")]

@@ -70,16 +70,43 @@ Library   demo/MainPage.py   AS  MainPage
 
 Test Setup    Browser.Open Browser    https://automationbookstore.dev     headless=True
 ```
-# robotframework-browserpom
 
-[![PyPI version](https://img.shields.io/pypi/v/robotframework-browserpom.svg)](https://pypi.org/project/robotframework-browserpom/)
+## Browser settings from Robot Framework runtime variables
 
-📖 **Documentation:** [https://hasanalpzengin.github.io/robotframework-browserpom](https://hasanalpzengin.github.io/robotframework-browserpom)
+``BrowserPOM`` supports the following optional Robot variables when initialising ``Browser``.
+These variables let you configure BrowserPOM once in a central location, avoiding the need to repeat library import arguments in every test suite.
 
-`robotframework-browserpom` is a small extension for `robotframework-browser` that
-makes it easy to define Page Object Models (POMs) for browser-based Robot
-Framework tests. It provides helpers and conventions for building readable,
-reusable page objects and wiring them into Robot tests.
+| Variable | Browser import argument |
+| --- | --- |
+| `BROWSERPOM_AUTO_CLOSING_LEVEL` | `auto_closing_level` |
+| `BROWSERPOM_AUTO_DELETE_PASSED_TRACING` | `auto_delete_passed_tracing` |
+| `BROWSERPOM_RETRY_ASSERTIONS_FOR` | `retry_assertions_for` |
+
+### Usage via ``Suite Variables``
+
+```robot
+*** Settings ***
+Library    BrowserPOM
+
+*** Variables ***
+${BROWSERPOM_AUTO_CLOSING_LEVEL}            SUITE
+${BROWSERPOM_AUTO_DELETE_PASSED_TRACING}    ${TRUE}
+${BROWSERPOM_RETRY_ASSERTIONS_FOR}          2 seconds
+```
+
+### Usage via ``robot.toml``
+
+```toml
+[variables]
+BROWSERPOM_AUTO_CLOSING_LEVEL = "SUITE"
+BROWSERPOM_RETRY_ASSERTIONS_FOR = "10s"
+```
+
+## Variable Precedence
+
+Explicit library import arguments take precedence over these variables, even
+when the argument is `False` or `0`. If neither is provided, Browser's default
+is preserved.
 
 ## Editor / linter integration: the variables problem
 
