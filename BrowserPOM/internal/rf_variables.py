@@ -36,8 +36,7 @@ def _convert_auto_delete_passed_tracing(value: object, _variable: str) -> bool:
 
 def _warn_conversion_failure(variable: str, error: Exception) -> None:
     logger.warn(
-        f"BrowserPOM: ignoring {variable} because its value could not be converted "
-        f"({type(error).__name__}). The Browser default will be used.",
+        f"BrowserPOM: ignoring {variable} because its value could not be converted ({type(error).__name__}). The Browser default will be used.",
     )
 
 

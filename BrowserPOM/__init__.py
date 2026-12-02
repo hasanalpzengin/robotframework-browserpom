@@ -1,8 +1,8 @@
 """Browser Page Object Model (POM) UIObject class."""
 
 import contextlib
-from datetime import timedelta
 import importlib
+from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
