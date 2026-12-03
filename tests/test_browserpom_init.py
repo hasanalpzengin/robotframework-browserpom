@@ -11,7 +11,17 @@ from Browser import Browser
 from Browser.base import LibraryComponent
 from Browser.utils import AutoClosingLevel, PlaywrightLogTypes
 from BrowserPOM import BrowserPOM
+from robot.api.deco import keyword
 from robot.libraries.BuiltIn import BuiltIn, RobotNotRunningError
+
+
+class ExamplePlugin(LibraryComponent):
+    """Plugin used to verify Browser's runtime registration."""
+
+    @keyword
+    def example_plugin_keyword(self) -> str:
+        """Return a value identifying this plugin."""
+        return "plugin loaded"
 
 
 @pytest.fixture
@@ -33,6 +43,10 @@ def browser_init() -> Iterator[Mock]:
         ("retry_assertions_for", "2 seconds", "2 seconds"),
         ("retry_assertions_for", timedelta(seconds=2), timedelta(seconds=2)),
         ("retry_assertions_for", 0, 0),
+        ("plugins", "package.FirstPlugin", "package.FirstPlugin"),
+        ("plugins", "package.FirstPlugin,package.SecondPlugin", "package.FirstPlugin,package.SecondPlugin"),
+        ("plugins", ["package.FirstPlugin", "package.SecondPlugin"], ["package.FirstPlugin", "package.SecondPlugin"]),
+        ("plugins", [], []),
     ],
 )
 def test_runtime_variable_is_forwarded(browser_init: Mock, argument: str, value: object, expected: object) -> None:
@@ -50,6 +64,8 @@ def test_runtime_variable_is_forwarded(browser_init: Mock, argument: str, value:
         ("auto_closing_level", AutoClosingLevel.TEST),
         ("auto_delete_passed_tracing", False),
         ("retry_assertions_for", 0),
+        ("plugins", None),
+        ("plugins", []),
     ],
 )
 def test_import_argument_takes_precedence(browser_init: Mock, argument: str, explicit: object) -> None:
@@ -109,3 +125,22 @@ def test_variables_initialise_real_browser_settings() -> None:
     assert browser._auto_closing_level is AutoClosingLevel.SUITE  # noqa: SLF001
     assert browser.auto_delete_passed_tracing is False
     assert browser.scope_stack["retry_assertions_for"].get() == expected_retry_ms
+
+
+@pytest.mark.parametrize("as_list", [False, True])
+def test_runtime_plugin_is_registered(*, as_list: bool) -> None:
+    """Browser loads a plugin supplied by a Robot variable."""
+    plugin = f"{__name__}.ExamplePlugin"
+    plugins = [plugin] if as_list else plugin
+    with (
+        patch.object(
+            BuiltIn,
+            "get_variable_value",
+            side_effect=lambda name, default: plugins if name == "${BROWSERPOM_PLUGINS}" else default,
+        ),
+        patch.object(Browser, "_create_lib_component_from_jsextension", lambda self, _path: LibraryComponent(self)),
+    ):
+        browser = BrowserPOM(enable_playwright_debug=PlaywrightLogTypes.disabled)
+
+    assert "example_plugin_keyword" in browser.get_keyword_names()
+    assert browser.run_keyword("example_plugin_keyword", [], {}) == "plugin loaded"

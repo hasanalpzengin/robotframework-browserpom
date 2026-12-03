@@ -81,6 +81,7 @@ These variables let you configure BrowserPOM once in a central location, avoidin
 | `BROWSERPOM_AUTO_CLOSING_LEVEL` | `auto_closing_level` |
 | `BROWSERPOM_AUTO_DELETE_PASSED_TRACING` | `auto_delete_passed_tracing` |
 | `BROWSERPOM_RETRY_ASSERTIONS_FOR` | `retry_assertions_for` |
+| `BROWSERPOM_PLUGINS` | `plugins` |
 
 ### Usage via ``Suite Variables``
 
@@ -92,7 +93,12 @@ Library    BrowserPOM
 ${BROWSERPOM_AUTO_CLOSING_LEVEL}            SUITE
 ${BROWSERPOM_AUTO_DELETE_PASSED_TRACING}    ${TRUE}
 ${BROWSERPOM_RETRY_ASSERTIONS_FOR}          2 seconds
+${BROWSERPOM_PLUGINS}                       package.FirstPlugin,package.SecondPlugin
 ```
+
+`BROWSERPOM_PLUGINS` accepts a single Python plugin class/module, a
+comma-separated string, or a list of strings, just like Browser's `plugins`
+argument.
 
 ### Usage via ``robot.toml``
 

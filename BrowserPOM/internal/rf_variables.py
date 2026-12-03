@@ -44,6 +44,7 @@ _ARGUMENT_NORMALIZERS: dict[str, ArgumentNormalizer | None] = {
     "auto_closing_level": _convert_auto_closing_level,
     "auto_delete_passed_tracing": _convert_auto_delete_passed_tracing,
     "retry_assertions_for": None,
+    "plugins": None,
 }
 
 
