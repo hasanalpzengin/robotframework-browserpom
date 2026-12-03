@@ -133,7 +133,9 @@ class BrowserPOM(Browser):
 
         args, kwargs = _resolve_rf_browser_args(*args, **kwargs)
         jsextensions = kwargs.pop("jsextension", [])
-        if isinstance(jsextensions, str):
+        if jsextensions is None:
+            jsextensions = []
+        elif isinstance(jsextensions, str):
             jsextensions = [extension.strip() for extension in jsextensions.split(",")]
         elif not isinstance(jsextensions, list):
             jsextensions = [jsextensions]

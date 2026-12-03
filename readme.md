@@ -73,8 +73,13 @@ Test Setup    Browser.Open Browser    https://automationbookstore.dev     headle
 
 ## Browser settings from Robot Framework runtime variables
 
-``BrowserPOM`` supports the following optional Robot variables when initialising ``Browser``.
+``BrowserPOM`` discovers all named constructor arguments supported by the installed
+``Browser`` library. Each can be configured through a Robot variable named
+`BROWSERPOM_<ARGUMENT>` (the argument name uppercased), without maintaining an
+allowlist.
 These variables let you configure BrowserPOM once in a central location, avoiding the need to repeat library import arguments in every test suite.
+
+Examples:
 
 | Variable | Browser import argument |
 | --- | --- |
@@ -82,6 +87,15 @@ These variables let you configure BrowserPOM once in a central location, avoidin
 | `BROWSERPOM_AUTO_DELETE_PASSED_TRACING` | `auto_delete_passed_tracing` |
 | `BROWSERPOM_RETRY_ASSERTIONS_FOR` | `retry_assertions_for` |
 | `BROWSERPOM_PLUGINS` | `plugins` |
+| `BROWSERPOM_TIMEOUT` | `timeout` |
+| `BROWSERPOM_STRICT` | `strict` |
+
+Both runtime variable values and explicit import arguments are converted using
+Robot Framework's argument conversion machinery, Browser's constructor type
+annotations, and Browser's registered custom converters. Passing raw values
+directly to Browser's Python constructor does not perform this conversion.
+Invalid runtime variable values produce a warning and leave Browser's default
+unchanged; invalid explicit import arguments fail library initialization.
 
 ### Usage via ``Suite Variables``
 
