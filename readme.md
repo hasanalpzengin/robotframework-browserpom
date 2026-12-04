@@ -70,16 +70,63 @@ Library   demo/MainPage.py   AS  MainPage
 
 Test Setup    Browser.Open Browser    https://automationbookstore.dev     headless=True
 ```
-# robotframework-browserpom
 
-[![PyPI version](https://img.shields.io/pypi/v/robotframework-browserpom.svg)](https://pypi.org/project/robotframework-browserpom/)
+## Browser settings from Robot Framework runtime variables
 
-📖 **Documentation:** [https://hasanalpzengin.github.io/robotframework-browserpom](https://hasanalpzengin.github.io/robotframework-browserpom)
+``BrowserPOM`` discovers all named constructor arguments supported by the installed
+``Browser`` library. Each can be configured through a Robot variable named
+`BROWSERPOM_<ARGUMENT>` (the argument name uppercased), without maintaining an
+allowlist.
+These variables let you configure BrowserPOM once in a central location, avoiding the need to repeat library import arguments in every test suite.
 
-`robotframework-browserpom` is a small extension for `robotframework-browser` that
-makes it easy to define Page Object Models (POMs) for browser-based Robot
-Framework tests. It provides helpers and conventions for building readable,
-reusable page objects and wiring them into Robot tests.
+Examples:
+
+| Variable | Browser import argument |
+| --- | --- |
+| `BROWSERPOM_AUTO_CLOSING_LEVEL` | `auto_closing_level` |
+| `BROWSERPOM_AUTO_DELETE_PASSED_TRACING` | `auto_delete_passed_tracing` |
+| `BROWSERPOM_RETRY_ASSERTIONS_FOR` | `retry_assertions_for` |
+| `BROWSERPOM_PLUGINS` | `plugins` |
+| `BROWSERPOM_TIMEOUT` | `timeout` |
+| `BROWSERPOM_STRICT` | `strict` |
+
+Both runtime variable values and explicit import arguments are converted using
+Robot Framework's argument conversion machinery, Browser's constructor type
+annotations, and Browser's registered custom converters. Passing raw values
+directly to Browser's Python constructor does not perform this conversion.
+Invalid runtime variable values produce a warning and leave Browser's default
+unchanged; invalid explicit import arguments fail library initialization.
+
+### Usage via ``Suite Variables``
+
+```robot
+*** Settings ***
+Library    BrowserPOM
+
+*** Variables ***
+${BROWSERPOM_AUTO_CLOSING_LEVEL}            SUITE
+${BROWSERPOM_AUTO_DELETE_PASSED_TRACING}    ${TRUE}
+${BROWSERPOM_RETRY_ASSERTIONS_FOR}          2 seconds
+${BROWSERPOM_PLUGINS}                       package.FirstPlugin,package.SecondPlugin
+```
+
+`BROWSERPOM_PLUGINS` accepts a single Python plugin class/module, a
+comma-separated string, or a list of strings, just like Browser's `plugins`
+argument.
+
+### Usage via ``robot.toml``
+
+```toml
+[variables]
+BROWSERPOM_AUTO_CLOSING_LEVEL = "SUITE"
+BROWSERPOM_RETRY_ASSERTIONS_FOR = "10s"
+```
+
+## Variable Precedence
+
+Explicit library import arguments take precedence over these variables, even
+when the argument is `False` or `0`. If neither is provided, Browser's default
+is preserved.
 
 ## Editor / linter integration: the variables problem
 

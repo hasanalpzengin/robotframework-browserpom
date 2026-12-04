@@ -41,3 +41,7 @@ pytest_cache/
 
 # Pytest and other test configurations
 *.log
+
+# Robot framework
+results/
+playwright-log.txt
