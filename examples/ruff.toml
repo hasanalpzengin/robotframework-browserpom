@@ -1,0 +1,7 @@
+# /examples/ruff.toml
+# inherit all settings from the main file
+extend = "../pyproject.toml"
+[lint]
+ignore = [
+  "INP001", # robot/ directories hold Robot Framework files and variable files, not Python packages
+]

@@ -1,6 +1,6 @@
 [project]
 name = "robotframework-browserpom"
-version = "0.8.1"
+version = "0.9.0"
 description = "robotframework-browser library extension to create Page Objects"
 authors = [{ name = "Hasan Alp Zengin", email = "hasanalpzengin@gmail.com" }]
 requires-python = ">=3.10,<4.0"
@@ -23,6 +23,9 @@ repository = "https://github.com/hasanalpzengin/robotframework-browserpom"
 
 [project.scripts]
 browserpom = "BrowserPOM.cli:main"
+
+[project.entry-points.hatch]
+robot-resource = "BrowserPOM.hatch_hook"
 
 [dependency-groups]
 test = [
